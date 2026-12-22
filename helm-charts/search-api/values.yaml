@@ -47,6 +47,6 @@ nexarank:
   baseUrl: "http://nexarank-api.default.svc.cluster.local"
   enabled: "true"
   cacheTtlSeconds: "30"
-  # NR-TBD: enrich() read timeout. Raised from the SDK's 5s default because the
+  # NR-209: enrich() read timeout. Raised from the SDK's 5s default because the
   # LLM_CATEGORY_INFERENCE stage (gemma3:1b) makes enrich take ~4-6s.
   readTimeoutMs: "15000"
