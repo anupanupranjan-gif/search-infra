@@ -24,7 +24,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: ops-agent
-          image: prometheus-mcp:nr222-dev4
+          image: prometheus-mcp:nr222-dev5
           imagePullPolicy: IfNotPresent
           command: ["node", "dist/bin/ops-agent.js"]
           ports:
@@ -44,6 +44,9 @@ spec:
               value: "60"
             - name: AGENT_MAX_TOKENS
               value: "24000"
+            # Code runs check_health on all services first (evidence E1), outside the model's call limit.
+            - name: AGENT_BASELINE_HEALTH
+              value: "true"
             # App-level check: a NexaRank access token with the SUPER_ADMIN role.
             # Set to "off" only while no SUPER_ADMIN user exists (ingress basic
             # auth still applies). See RECOVERY.md / NR-222 notes.

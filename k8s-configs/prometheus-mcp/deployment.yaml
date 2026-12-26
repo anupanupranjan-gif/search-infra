@@ -23,7 +23,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: prometheus-mcp
-          image: prometheus-mcp:nr222-dev4
+          image: prometheus-mcp:nr222-dev5
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3001
