@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: observability-console
-          image: observability-console:latest
+          image: observability-console:nr222-dev1
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 80

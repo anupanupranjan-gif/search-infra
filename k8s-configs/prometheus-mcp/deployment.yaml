@@ -1,3 +1,6 @@
+# NR-222: ops MCP server (Model Context Protocol, read-only tools) + legacy
+# REST endpoints for the observability console's metric cards.
+# Image is built locally from prometheus-mcp and loaded with `kind load`.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -13,20 +16,42 @@ spec:
       labels:
         app: prometheus-mcp
     spec:
+      serviceAccountName: ops-mcp-reader
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile: { type: RuntimeDefault }
       containers:
         - name: prometheus-mcp
-          image: prometheus-mcp:latest
+          image: prometheus-mcp:nr222-dev4
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3001
           env:
+            # Prometheus is served under the /prometheus route prefix in this cluster.
             - name: PROMETHEUS_URL
-              value: "http://prometheus-operated.monitoring.svc.cluster.local:9090"
+              value: "http://prometheus-operated.monitoring.svc.cluster.local:9090/prometheus"
+            - name: LOKI_URL
+              value: "http://loki-stack.monitoring.svc.cluster.local:3100"
+            - name: GRAFANA_URL
+              value: "http://kube-prometheus-stack-grafana.monitoring.svc.cluster.local"
+            - name: OLLAMA_URL
+              value: "http://172.18.0.1:11434"
+            # Trust the cluster CA for the Kubernetes API (pod reads only).
+            - name: NODE_EXTRA_CA_CERTS
+              value: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: 20m, memory: 64Mi }
+            limits: { cpu: 300m, memory: 192Mi }
           readinessProbe:
             httpGet:
               path: /health
               port: 3001
-            initialDelaySeconds: 5
+            initialDelaySeconds: 3
             periodSeconds: 10
           livenessProbe:
             httpGet:

@@ -1,0 +1,83 @@
+# Copyright (c) 2026 Anup Ranjan. Licensed under Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+# NR-222: read-only Ops Agent. Same image as prometheus-mcp, different command.
+# It holds no Kubernetes credentials at all (automountServiceAccountToken:
+# false); its only way to see the cluster is the MCP server's read-only tools.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ops-agent
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ops-agent
+  template:
+    metadata:
+      labels:
+        app: ops-agent
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: ops-agent
+          image: prometheus-mcp:nr222-dev4
+          imagePullPolicy: IfNotPresent
+          command: ["node", "dist/bin/ops-agent.js"]
+          ports:
+            - containerPort: 3002
+          env:
+            - name: MCP_URL
+              value: "http://prometheus-mcp.default.svc.cluster.local:3001/mcp"
+            - name: LLM_PROVIDER
+              value: "ollama"
+            - name: LLM_BASE_URL
+              value: "http://172.18.0.1:11434"
+            - name: LLM_MODEL
+              value: "qwen3:1.7b"
+            - name: AGENT_MAX_TOOL_CALLS
+              value: "8"
+            - name: AGENT_MAX_SECONDS
+              value: "60"
+            - name: AGENT_MAX_TOKENS
+              value: "24000"
+            # App-level check: a NexaRank access token with the SUPER_ADMIN role.
+            # Set to "off" only while no SUPER_ADMIN user exists (ingress basic
+            # auth still applies). See RECOVERY.md / NR-222 notes.
+            - name: AUTH_MODE
+              value: "jwt"
+            - name: AUTH_REQUIRED_ROLE
+              value: "SUPER_ADMIN"
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef: { name: nexarank-credentials, key: jwt-secret }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: 20m, memory: 64Mi }
+            limits: { cpu: 300m, memory: 192Mi }
+          readinessProbe:
+            httpGet: { path: /health, port: 3002 }
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health, port: 3002 }
+            initialDelaySeconds: 10
+            periodSeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ops-agent
+  namespace: default
+spec:
+  selector:
+    app: ops-agent
+  ports:
+    - port: 3002
+      targetPort: 3002
