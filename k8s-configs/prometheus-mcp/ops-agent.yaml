@@ -24,7 +24,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: ops-agent
-          image: prometheus-mcp:nr222-dev6
+          image: prometheus-mcp:nr222-dev7
           imagePullPolicy: IfNotPresent
           command: ["node", "dist/bin/ops-agent.js"]
           ports:
@@ -47,9 +47,9 @@ spec:
             # Code runs check_health on all services first (evidence E1), outside the model's call limit.
             - name: AGENT_BASELINE_HEALTH
               value: "true"
-            # App-level check: a NexaRank access token with the SUPER_ADMIN role.
-            # Set to "off" only while no SUPER_ADMIN user exists (ingress basic
-            # auth still applies). See RECOVERY.md / NR-222 notes.
+            # One login: the console's NexaRank login (SUPER_ADMIN) is exchanged
+            # once for the agent's own 8-hour session cookie. "off" is for local
+            # development only — it would leave the API and /mcp open.
             - name: AUTH_MODE
               value: "jwt"
             - name: AUTH_REQUIRED_ROLE
@@ -57,6 +57,15 @@ spec:
             - name: JWT_SECRET
               valueFrom:
                 secretKeyRef: { name: nexarank-credentials, key: jwt-secret }
+            # The agent's own session-signing key (created by hand, never committed; see RECOVERY.md).
+            - name: OPS_SESSION_SECRET
+              valueFrom:
+                secretKeyRef: { name: ops-agent-session, key: secret }
+            - name: OPS_SESSION_HOURS
+              value: "8"
+            # No TLS on this cluster yet; browsers treat http://localhost as secure, other hosts would drop a Secure cookie.
+            - name: OPS_COOKIE_SECURE
+              value: "false"
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

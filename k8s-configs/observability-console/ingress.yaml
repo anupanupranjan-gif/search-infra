@@ -1,3 +1,10 @@
+# NR-222: the /ops page and the Ops Agent API. No nginx auth here:
+#  - /ops is the static console (login form + app, no data in it)
+#  - /ops-agent enforces its own login (session cookie, or a SUPER_ADMIN
+#    NexaRank token) on everything except /health, /agent/info and the
+#    /auth/* endpoints that start and end a session.
+# The data endpoints (/mcp, /prometheus-mcp) are protected in
+# k8s-configs/prometheus-mcp/ingress.yaml.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -6,11 +13,6 @@ metadata:
   annotations:
     nginx.ingress.kubernetes.io/rewrite-target: /$2
     nginx.ingress.kubernetes.io/use-regex: "true"
-    # NR-222 stopgap: basic auth. The htpasswd Secret "ops-basic-auth" is
-    # created imperatively and never committed (see RECOVERY.md).
-    nginx.ingress.kubernetes.io/auth-type: basic
-    nginx.ingress.kubernetes.io/auth-secret: ops-basic-auth
-    nginx.ingress.kubernetes.io/auth-realm: "SearchX Ops"
 spec:
   ingressClassName: nginx
   rules:
@@ -23,13 +25,6 @@ spec:
                 name: observability-console
                 port:
                   number: 80
-          - path: /mcp(/|$)(.*)
-            pathType: ImplementationSpecific
-            backend:
-              service:
-                name: prometheus-mcp
-                port:
-                  number: 3001
           - path: /ops-agent(/|$)(.*)
             pathType: ImplementationSpecific
             backend:
