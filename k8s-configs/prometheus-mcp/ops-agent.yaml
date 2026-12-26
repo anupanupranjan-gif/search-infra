@@ -24,7 +24,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: ops-agent
-          image: prometheus-mcp:nr222-dev5
+          image: prometheus-mcp:nr222-dev6
           imagePullPolicy: IfNotPresent
           command: ["node", "dist/bin/ops-agent.js"]
           ports:
