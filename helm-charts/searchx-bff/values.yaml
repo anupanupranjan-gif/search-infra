@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Anup Ranjan. Licensed under Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+# Local dev image, loaded into kind with `kind load docker-image` (no registry yet).
+image:
+  repository: searchx-bff
+  tag: nr233-dev1
+  pullPolicy: IfNotPresent
+
+replicaCount: 1   # the per-client rate limit is in memory: N pods = N x the limit (NR-240)
+
+service:
+  port: 80
+  targetPort: 4000
+
+# The BFF calls search-api THROUGH Kong (with its key), and NexaRank directly in-cluster.
+env:
+  SEARCH_API_URL: http://kong-kong-proxy.kong.svc.cluster.local
+  NEXARANK_URL: http://nexarank-api.default.svc.cluster.local
+  NEXARANK_TENANT_ID: default
+  NEXARANK_PROJECT_ID: main
+  SEARCH_API_TIMEOUT_MS: "20000"
+  ASK_TIMEOUT_MS: "30000"
+  CONTENT_TIMEOUT_MS: "2000"
+  RATE_LIMIT_PER_MINUTE: "60"
+  RATE_LIMIT_BURST: "20"
+  # nginx ingress -> Kong -> BFF. Verify against a live request after deploying.
+  TRUSTED_PROXY_HOPS: "2"
+  GRAPHIQL: "false"
+  INTROSPECTION: "false"
+
+# Keys are NOT in git. Create the Secret by hand (see README.md in this chart).
+secretName: searchx-bff-keys
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 96Mi
+  limits:
+    cpu: 300m
+    memory: 256Mi

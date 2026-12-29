@@ -18,6 +18,14 @@ spec:
                 name: kong-proxy-bridge
                 port:
                   number: 80
+          # NR-233: storefront BFF, through Kong (Kong routes only /bff/graphql).
+          - path: /bff
+            pathType: Prefix
+            backend:
+              service:
+                name: kong-proxy-bridge
+                port:
+                  number: 80
           - path: /actuator
             pathType: Prefix
             backend:
