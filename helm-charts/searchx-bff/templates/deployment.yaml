@@ -19,6 +19,9 @@ spec:
         runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 1000
+        # Secret files are mounted root-owned with defaultMode 0440: fsGroup gives them
+        # group 1000 so the non-root process can read them (and nobody else can).
+        fsGroup: 1000
         seccompProfile:
           type: RuntimeDefault
       terminationGracePeriodSeconds: 15     # main.ts force-exits after 10 s
