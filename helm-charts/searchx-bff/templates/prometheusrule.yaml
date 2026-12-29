@@ -1,0 +1,35 @@
+# NR-233 exercise: alert when the BFF's upstreams (search-api, NexaRank, the AI) fail for
+# more than 5 % of GraphQL responses. HTTP status can't show this: partial results are 200.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ .Release.Name }}
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack   # the Prometheus ruleSelector
+spec:
+  groups:
+    - name: searchx-bff
+      rules:
+        - alert: SearchxBffUpstreamErrorsHigh
+          # Share of responses that carried an UPSTREAM_*, CONTENT_* or AI_TIMEOUT/UNAVAILABLE
+          # error, over 5 minutes. The last line ignores very low traffic (< ~15 responses
+          # in 5 minutes), where one failure would already be 5 %+.
+          expr: |
+            (
+              sum(rate(bff_graphql_responses_total{result="upstream_error"}[5m]))
+              /
+              sum(rate(bff_graphql_responses_total[5m]))
+            ) > 0.05
+            and
+            sum(rate(bff_graphql_responses_total[5m])) > 0.05
+          for: 5m
+          labels:
+            severity: warning
+            service: searchx-bff
+          annotations:
+            summary: "searchx-bff: {{`{{ $value | humanizePercentage }}`}} of GraphQL responses had upstream errors"
+            description: >-
+              More than 5 % of GraphQL responses carried an upstream error for 5 minutes.
+              Check bff_graphql_errors_total by code and bff_upstream_requests_seconds_count
+              by upstream/outcome to see which system is failing.
