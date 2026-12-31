@@ -2,7 +2,7 @@
 # Local dev image, loaded into kind with `kind load docker-image` (no registry yet).
 image:
   repository: searchx-bff
-  tag: nr242-dev1
+  tag: nr243-dev1
   pullPolicy: IfNotPresent
 
 replicaCount: 1   # the per-client rate limit is in memory: N pods = N x the limit (NR-240)
