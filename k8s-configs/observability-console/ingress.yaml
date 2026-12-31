@@ -1,3 +1,10 @@
+# NR-222: the /ops page and the Ops Agent API. No nginx auth here:
+#  - /ops is the static console (login form + app, no data in it)
+#  - /ops-agent enforces its own login (session cookie, or a SUPER_ADMIN
+#    NexaRank token) on everything except /health, /agent/info and the
+#    /auth/* endpoints that start and end a session.
+# The data endpoints (/mcp, /prometheus-mcp) are protected in
+# k8s-configs/prometheus-mcp/ingress.yaml.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -18,10 +25,10 @@ spec:
                 name: observability-console
                 port:
                   number: 80
-          - path: /mcp(/|$)(.*)
+          - path: /ops-agent(/|$)(.*)
             pathType: ImplementationSpecific
             backend:
               service:
-                name: prometheus-mcp
+                name: ops-agent
                 port:
-                  number: 3001
+                  number: 3002

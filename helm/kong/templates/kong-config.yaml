@@ -19,16 +19,32 @@ data:
             paths:
               - /api/v1/click
             strip_path: false
+        # NR-233: key-auth and the per-consumer limit now apply to search-api only
+        # (they were global). Same behaviour for every /api/v1 caller as before.
+        plugins:
+          - name: rate-limiting
+            config:
+              minute: 60
+              hour: 1000
+              policy: local
+          - name: key-auth
+            config:
+              key_names:
+                - X-API-Key
+      # NR-233: the storefront's BFF. Public (shoppers' browsers hold no key); the BFF
+      # adds the search-api key itself and limits per client IP (NR-240). /bff/graphql
+      # -> BFF /graphql. Only /bff/graphql is routed: /metrics, /health and the other
+      # BFF paths stay cluster-internal.
+      - name: searchx-bff
+        # strip_path removes the matched /bff/graphql; the service path puts /graphql back.
+        url: http://searchx-bff.default.svc.cluster.local:80/graphql
+        routes:
+          - name: bff-graphql-route
+            paths:
+              - /bff/graphql
+            strip_path: true
+            methods: [GET, POST, OPTIONS]
     plugins:
-      - name: rate-limiting
-        config:
-          minute: 60
-          hour: 1000
-          policy: local
-      - name: key-auth
-        config:
-          key_names:
-            - X-API-Key
       - name: prometheus
         config:
           status_code_metrics: true

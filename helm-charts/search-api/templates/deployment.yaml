@@ -36,6 +36,8 @@ spec:
               value: {{ .Values.nexarank.enabled | quote }}
             - name: NEXARANK_CACHE_TTL
               value: {{ .Values.nexarank.cacheTtlSeconds | quote }}
+            - name: NEXARANK_READ_TIMEOUT_MS
+              value: {{ .Values.nexarank.readTimeoutMs | default "15000" | quote }}
             - name: ES_USERNAME
               value: {{ .Values.elasticsearch.username | quote }}
             - name: ES_PASSWORD
