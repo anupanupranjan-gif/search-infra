@@ -13,14 +13,7 @@ spec:
     metadata:
       labels:
         app: {{ .Release.Name }}
-      annotations:
-        # A changed config.js rolls the pods (subPath mounts don't pick up ConfigMap updates).
-        checksum/runtime-config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
     spec:
-      volumes:
-        - name: runtime-config
-          configMap:
-            name: {{ .Release.Name }}-runtime-config
       containers:
         - name: {{ .Release.Name }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
@@ -28,12 +21,6 @@ spec:
           ports:
             - name: http
               containerPort: 80
-          volumeMounts:
-            # Replaces only /config.js in the image's web root.
-            - name: runtime-config
-              mountPath: /usr/share/nginx/html/config.js
-              subPath: config.js
-              readOnly: true
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           readinessProbe:

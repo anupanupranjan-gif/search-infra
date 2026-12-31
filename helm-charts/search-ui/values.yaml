@@ -17,9 +17,3 @@ probes:
   readiness:
     initialDelaySeconds: 5
     periodSeconds: 10
-
-# NR-243: storefront runtime settings, served as /config.js (see templates/configmap.yaml).
-#   useBff: true  -> page reads, clicks and chat go through the BFF (/bff/*); ?bff=off still
-#                    gives the old direct path until the key is removed (NR-243 step 2).
-runtimeConfig:
-  useBff: true
