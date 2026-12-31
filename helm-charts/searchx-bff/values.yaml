@@ -24,6 +24,11 @@ env:
   RATE_LIMIT_BURST: "20"
   # nginx ingress -> Kong -> BFF. Verify against a live request after deploying.
   TRUSTED_PROXY_HOPS: "2"
+  # NR-243: the visit cookie. kind serves plain HTTP, so Secure must be off here (a Secure cookie
+  # is never sent over http://). Turn it on (remove this line) wherever the site is HTTPS.
+  SESSION_COOKIE_SECURE: "false"
+  SESSION_COOKIE_PATH: /bff
+  CHAT_TIMEOUT_MS: "45000"
   GRAPHIQL: "false"
   INTROSPECTION: "false"
 
