@@ -44,6 +44,24 @@ data:
               - /bff/graphql
             strip_path: true
             methods: [GET, POST, OPTIONS]
+      # NR-243: the storefront's two actions. One service per public path, so each maps to
+      # exactly one BFF path and nothing else of the BFF (/metrics, /health) is reachable.
+      - name: searchx-bff-click
+        url: http://searchx-bff.default.svc.cluster.local:80/click
+        routes:
+          - name: bff-click-route
+            paths:
+              - /bff/click
+            strip_path: true
+            methods: [POST]
+      - name: searchx-bff-chat
+        url: http://searchx-bff.default.svc.cluster.local:80/chat
+        routes:
+          - name: bff-chat-route
+            paths:
+              - /bff/chat
+            strip_path: true
+            methods: [POST]
     plugins:
       - name: prometheus
         config:
