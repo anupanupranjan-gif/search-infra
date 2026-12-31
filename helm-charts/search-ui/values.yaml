@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: ghcr.io/anupanupranjan-gif/search-ui
-  tag: 0f257fa
+  tag: 0aff254
   pullPolicy: Always
 service:
   type: ClusterIP
