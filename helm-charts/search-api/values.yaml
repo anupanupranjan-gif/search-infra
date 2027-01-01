@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/anupanupranjan-gif/search-api
-  tag: "2e448b5"
+  tag: "6a9a648"
   pullPolicy: Always
 
 service:
